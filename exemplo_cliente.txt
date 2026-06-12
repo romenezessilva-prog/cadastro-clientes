@@ -1,0 +1,23 @@
+Solicitação de Cadastro - Novo Cliente Atacado
+
+Empresa: Distribuidora Paulista de Alimentos Ltda
+Nome Fantasia: DistriFoods
+CNPJ: 12.345.678/0001-99
+Inscrição Estadual: 123.456.789.000
+
+Segmento: Distribuição de alimentos e bebidas
+
+Endereço:
+Rua das Palmeiras, 1200
+Bairro: Jardim Industrial
+Cidade: São Paulo - SP
+CEP: 04567-890
+Complemento: Galpão 3
+
+Contato Responsável: Marcos Andrade
+Cargo: Gerente Comercial
+E-mail: marcos.andrade@distrifoods.com.br
+Telefone: (11) 98765-4321
+
+Observações: Cliente indicado por parceiro. Interessado em linha de laticínios e congelados.
+Prazo desejado para início das operações: 30 dias.

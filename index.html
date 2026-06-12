@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cadastro de Clientes · Atacado</title>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f0f2f5;
+            color: #1a202c;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+        /* ── Header ── */
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #fff;
+            padding: 28px 32px;
+            border-radius: 14px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .header-icon { font-size: 36px; }
+        header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+        header p { color: #a0aec0; font-size: 13px; margin-top: 4px; }
+        .flow-steps { display: flex; gap: 6px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+        .flow-step {
+            background: rgba(255,255,255,0.1);
+            color: #e2e8f0;
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        .flow-arrow { color: #4a5568; font-size: 12px; }
+
+        /* ── Cards ── */
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.04);
+        }
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: #667eea; color: #fff; }
+        .btn-primary:hover { background: #5a6fd6; }
+        .btn-success { background: #48bb78; color: #fff; }
+        .btn-success:hover { background: #38a169; }
+        .btn-outline { background: #fff; color: #4a5568; border: 1.5px solid #e2e8f0; }
+        .btn-outline:hover { background: #f7fafc; }
+        .btn-danger { background: #fc8181; color: #fff; }
+        .btn-danger:hover { background: #f56565; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+        /* ── Upload Zone ── */
+        .upload-zone {
+            border: 2px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 52px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .upload-zone:hover, .upload-zone.dragover { border-color: #667eea; background: #f0f4ff; }
+        .upload-zone .uz-icon { font-size: 44px; margin-bottom: 12px; }
+        .upload-zone p { color: #4a5568; font-size: 15px; }
+        .upload-zone p strong { color: #667eea; }
+        .upload-zone .uz-hint { font-size: 12px; color: #a0aec0; margin-top: 6px; }
+
+        /* ── Status messages ── */
+        .status-msg {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+        }
+        .status-msg.show { display: block; }
+        .status-success { background: #f0fff4; color: #276749; border: 1px solid #9ae6b4; }
+        .status-error   { background: #fff5f5; color: #9b2c2c; border: 1px solid #feb2b2; }
+        .status-info    { background: #ebf8ff; color: #2a4365; border: 1px solid #90cdf4; }
+
+        /* ── Tabs ── */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            width: fit-content;
+        }
+        .tab {
+            padding: 8px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #718096;
+            transition: all 0.15s;
+        }
+        .tab.active { background: #fff; color: #2d3748; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+        .count-badge {
+            background: #667eea;
+            color: #fff;
+            border-radius: 10px;
+            padding: 1px 7px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+
+        /* ── Form ── */
+        .form-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #a0aec0;
+            margin: 20px 0 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .form-section-title:first-child { margin-top: 0; }
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .fg { display: flex; flex-direction: column; gap: 5px; }
+        .fg.col-2 { grid-column: span 2; }
+        .fg.col-3 { grid-column: span 3; }
+        .fg label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .fg input {
+            padding: 9px 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: border-color 0.2s, background 0.2s;
+            color: #1a202c;
+        }
+        .fg input:focus { outline: none; border-color: #667eea; background: #fafbff; }
+        .fg input.auto-filled { background: #f0fff4; border-color: #68d391; }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        /* ── Extraction summary ── */
+        .extract-summary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #718096;
+            margin-top: 10px;
+        }
+        .extract-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #68d391;
+            flex-shrink: 0;
+        }
+
+        /* ── Section header ── */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        /* ── Table ── */
+        .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid #e2e8f0; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        thead th {
+            background: #f7fafc;
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1.5px solid #e2e8f0;
+            white-space: nowrap;
+        }
+        tbody tr { border-bottom: 1px solid #f7fafc; transition: background 0.1s; }
+        tbody tr:hover { background: #f9fbff; }
+        tbody td { padding: 10px 12px; }
+        tbody td input {
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            width: 100%;
+            padding: 2px 4px;
+            border-radius: 4px;
+            transition: all 0.15s;
+        }
+        tbody td input:focus { outline: none; background: #fff; box-shadow: 0 0 0 2px #667eea44; }
+
+        /* ── Badges ── */
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .badge-pending { background: #fefcbf; color: #744210; }
+        .badge-ok      { background: #c6f6d5; color: #22543d; }
+
+        /* ── Empty state ── */
+        .empty-state { text-align: center; padding: 60px 20px; color: #a0aec0; }
+        .empty-state .es-icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-state p { font-size: 15px; }
+        .empty-state small { font-size: 13px; margin-top: 4px; display: block; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-icon">🏭</div>
+        <div>
+            <h1>Sistema de Cadastro de Clientes · Atacado</h1>
+            <p>Extração automática de arquivos + revisão + exportação Excel</p>
+            <div class="flow-steps">
+                <span class="flow-step">📎 Upload arquivo</span>
+                <span class="flow-arrow">→</span>
+                <span class="flow-step">⚡ Extração automática</span>
+                <span class="flow-arrow">→</span>
+                <span class="flow-step">✏️ Operações revisa</span>
+                <span class="flow-arrow">→</span>
+                <span class="flow-step">📊 Exporta Excel</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <div class="tab active" id="tab-btn-upload" onclick="switchTab('upload')">📤 Upload &amp; Extração</div>
+        <div class="tab" id="tab-btn-table" onclick="switchTab('table')">
+            📋 Lista de Clientes <span class="count-badge" id="count-badge">0</span>
+        </div>
+    </div>
+
+    <!-- ===== TAB: UPLOAD ===== -->
+    <div id="pane-upload">
+
+        <div class="card">
+            <div class="card-title">📎 Carregar Arquivo do Cliente</div>
+            <div class="upload-zone" id="upload-zone"
+                 onclick="document.getElementById('file-input').click()"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 ondrop="handleDrop(event)">
+                <div class="uz-icon">☁️</div>
+                <p>Arraste o arquivo aqui ou <strong>clique para selecionar</strong></p>
+                <p class="uz-hint">Suporta .txt · .csv · .json · .xml · qualquer formato de texto</p>
+            </div>
+            <input type="file" id="file-input" class="hidden"
+                   accept=".txt,.csv,.json,.xml,.rtf"
+                   onchange="handleFile(event)" />
+            <div class="status-msg" id="upload-status"></div>
+        </div>
+
+        <!-- Form -->
+        <div class="card hidden" id="form-card">
+            <div class="section-header">
+                <div class="card-title" style="margin-bottom:0">✏️ Dados Extraídos — Revise e Corrija</div>
+                <div class="extract-summary hidden" id="extract-summary">
+                    <div class="extract-dot"></div>
+                    <span id="extract-summary-text"></span>
+                </div>
+            </div>
+
+            <div class="form-section-title">Dados da Empresa</div>
+            <div class="form-grid">
+                <div class="fg col-2">
+                    <label>Razão Social *</label>
+                    <input id="f-razao_social" type="text" placeholder="—" />
+                </div>
+                <div class="fg">
+                    <label>CNPJ *</label>
+                    <input id="f-cnpj" type="text" placeholder="XX.XXX.XXX/XXXX-XX" />
+                </div>
+                <div class="fg col-2">
+                    <label>Nome Fantasia</label>
+                    <input id="f-nome_fantasia" type="text" placeholder="—" />
+                </div>
+                <div class="fg">
+                    <label>Inscrição Estadual</label>
+                    <input id="f-inscricao_estadual" type="text" placeholder="—" />
+                </div>
+                <div class="fg">
+                    <label>Segmento / Ramo</label>
+                    <input id="f-segmento" type="text" placeholder="Ex: Varejo alimentar" />
+                </div>
+            </div>
+
+            <div class="form-section-title">Contato</div>
+            <div class="form-grid">
+                <div class="fg">
+                    <label>E-mail</label>
+                    <input id="f-email" type="email" placeholder="—" />
+                </div>
+                <div class="fg">
+                    <label>Telefone / Celular</label>
+                    <input id="f-telefone" type="text" placeholder="(XX) XXXXX-XXXX" />
+                </div>
+                <div class="fg">
+                    <label>Contato Responsável</label>
+                    <input id="f-contato_responsavel" type="text" placeholder="—" />
+                </div>
+                <div class="fg">
+                    <label>Cargo</label>
+                    <input id="f-cargo" type="text" placeholder="—" />
+                </div>
+            </div>
+
+            <div class="form-section-title">Endereço</div>
+            <div class="form-grid">
+                <div class="fg">
+                    <label>CEP</label>
+                    <input id="f-cep" type="text" placeholder="XXXXX-XXX" />
+                </div>
+                <div class="fg col-2">
+                    <label>Logradouro</label>
+                    <input id="f-endereco" type="text" placeholder="Rua / Av / Alameda..." />
+                </div>
+                <div class="fg">
+                    <label>Número</label>
+                    <input id="f-numero" type="text" placeholder="—" />
+                </div>
+                <div class="fg">
+                    <label>Complemento</label>
+                    <input id="f-complemento" type="text" placeholder="Sala, Bloco..." />
+                </div>
+                <div class="fg">
+                    <label>Bairro</label>
+                    <input id="f-bairro" type="text" placeholder="—" />
+                </div>
+                <div class="fg col-2">
+                    <label>Cidade</label>
+                    <input id="f-cidade" type="text" placeholder="—" />
+                </div>
+                <div class="fg">
+                    <label>Estado (UF)</label>
+                    <input id="f-estado" type="text" placeholder="SP" maxlength="2" style="text-transform:uppercase" />
+                </div>
+            </div>
+
+            <div class="form-section-title">Informações Adicionais</div>
+            <div class="form-grid">
+                <div class="fg col-3">
+                    <label>Observações</label>
+                    <input id="f-observacoes" type="text" placeholder="Notas adicionais..." />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-outline" onclick="clearForm()">Limpar formulário</button>
+                <button class="btn btn-primary" onclick="addToList()">➕ Adicionar à Lista</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TAB: TABLE ===== -->
+    <div id="pane-table" class="hidden">
+        <div class="card">
+            <div class="section-header">
+                <div class="card-title" style="margin-bottom:0">
+                    📋 Clientes para Cadastro
+                    <span class="count-badge" id="count-badge-2">0</span>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button class="btn btn-outline" onclick="clearAll()">🗑️ Limpar tudo</button>
+                    <button class="btn btn-success" onclick="exportExcel()">📊 Exportar Excel</button>
+                </div>
+            </div>
+
+            <div class="empty-state" id="empty-state">
+                <div class="es-icon">📂</div>
+                <p>Nenhum cliente adicionado ainda.</p>
+                <small>Faça o upload de um arquivo na aba anterior e clique em "Adicionar à Lista".</small>
+            </div>
+
+            <div class="table-wrap hidden" id="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Razão Social</th>
+                            <th>CNPJ</th>
+                            <th>E-mail</th>
+                            <th>Telefone</th>
+                            <th>Cidade / UF</th>
+                            <th>Contato</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clients-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// State
+// ─────────────────────────────────────────
+let clients = JSON.parse(localStorage.getItem('cad_clients') || '[]');
+
+const FIELDS = [
+    'razao_social','nome_fantasia','cnpj','inscricao_estadual',
+    'email','telefone','contato_responsavel','cargo',
+    'cep','endereco','numero','complemento','bairro','cidade','estado',
+    'segmento','observacoes'
+];
+
+window.addEventListener('load', () => {
+    updateCountBadges();
+    renderTable();
+});
+
+// ─────────────────────────────────────────
+// File handling
+// ─────────────────────────────────────────
+function handleDragOver(e) {
+    e.preventDefault();
+    document.getElementById('upload-zone').classList.add('dragover');
+}
+function handleDragLeave() {
+    document.getElementById('upload-zone').classList.remove('dragover');
+}
+function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('upload-zone').classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) processFile(file);
+}
+function handleFile(e) {
+    const file = e.target.files[0];
+    if (file) processFile(file);
+    e.target.value = '';
+}
+
+function processFile(file) {
+    const kb = (file.size / 1024).toFixed(1);
+    showStatus('upload-status', `📎 ${file.name} (${kb} KB) carregado.`, 'info');
+    document.getElementById('form-card').classList.remove('hidden');
+    clearForm(false);
+
+    const reader = new FileReader();
+    reader.onload  = (e) => runExtraction(e.target.result);
+    reader.onerror = ()  => showStatus('upload-status', '❌ Erro ao ler o arquivo.', 'error');
+    reader.readAsText(file, 'UTF-8');
+}
+
+// ─────────────────────────────────────────
+// Extraction engine
+// ─────────────────────────────────────────
+function runExtraction(text) {
+    const data = extract(text);
+    const filled = FIELDS.filter(f => data[f]);
+    fillForm(data);
+
+    const summary = document.getElementById('extract-summary');
+    document.getElementById('extract-summary-text').textContent =
+        `${filled.length} campo${filled.length !== 1 ? 's' : ''} extraído${filled.length !== 1 ? 's' : ''} automaticamente`;
+    summary.classList.remove('hidden');
+
+    showStatus('upload-status',
+        filled.length > 0
+            ? `✅ ${filled.length} campo(s) preenchido(s) automaticamente. Campos em verde foram extraídos do arquivo — revise antes de adicionar.`
+            : '⚠️ Nenhum campo reconhecido automaticamente. Preencha os dados manualmente.',
+        filled.length > 0 ? 'success' : 'info'
+    );
+}
+
+// ─────────────────────────────────────────
+// Smart heuristic extractor
+// ─────────────────────────────────────────
+function extract(text) {
+    const d = {};
+
+    // helper: try each pattern, return first trimmed match
+    function first(patterns) {
+        for (const p of patterns) {
+            const m = text.match(p);
+            if (m) return (m[1] || m[0]).trim();
+        }
+        return null;
+    }
+
+    // ── Labeled-field patterns (e.g. "Empresa: Foo Bar") ──
+    d.razao_social = first([
+        /(?:raz[aã]o\s+social|empresa|raz\.?\s*social)\s*[:\-]\s*(.+)/i,
+        /^(.+(?:ltda|s\.?a\.?|eireli|me|epp|ss|sociedade|distribui[cç][aã]o|com[eé]rcio|ind[uú]stria).*)$/im,
+    ]);
+
+    d.nome_fantasia = first([
+        /(?:nome\s+fantasia|fantasia|marca)\s*[:\-]\s*(.+)/i,
+    ]);
+
+    // CNPJ — with or without label
+    d.cnpj = first([
+        /(?:cnpj)\s*[:\-]?\s*(\d{2}[\.\s]?\d{3}[\.\s]?\d{3}[\/\s]?\d{4}[-\s]?\d{2})/i,
+        /(\d{2}\.?\d{3}\.?\d{3}\/\d{4}-\d{2})/,
+    ]);
+
+    d.inscricao_estadual = first([
+        /(?:inscri[cç][aã]o\s+estadual|ie|insc\.?\s*est\.?)\s*[:\-]\s*(.+)/i,
+    ]);
+
+    d.segmento = first([
+        /(?:segmento|ramo|atividade|setor)\s*[:\-]\s*(.+)/i,
+    ]);
+
+    // Email
+    d.email = first([
+        /(?:e[-\s]?mail|email)\s*[:\-]\s*([\w.+-]+@[\w.-]+\.[a-zA-Z]{2,})/i,
+        /([\w.+-]+@[\w.-]+\.[a-zA-Z]{2,})/,
+    ]);
+
+    // Phone
+    d.telefone = first([
+        /(?:telefone|celular|fone|tel\.?|cel\.?)\s*[:\-]\s*((?:\+?55\s?)?(?:\(?\d{2}\)?\s?)?\d{4,5}[-\s]?\d{4})/i,
+        /(\(\d{2}\)\s?\d{4,5}[-\s]?\d{4})/,
+    ]);
+
+    d.contato_responsavel = first([
+        /(?:contato\s+respons[aá]vel|respons[aá]vel|contato|atenção\s+a|att\.?\s*a|a\/c)\s*[:\-]\s*(.+)/i,
+    ]);
+
+    d.cargo = first([
+        /(?:cargo|fun[cç][aã]o|posi[cç][aã]o)\s*[:\-]\s*(.+)/i,
+    ]);
+
+    // CEP
+    d.cep = first([
+        /(?:cep)\s*[:\-]?\s*(\d{5}-?\d{3})/i,
+        /(\d{5}-\d{3})/,
+    ]);
+
+    // Address: try to split "Rua X, 123" into street + number
+    const addrLine = first([
+        /(?:endere[cç]o|logradouro|rua|avenida|av\.?|alameda|al\.?)\s*[:\-]\s*(.+)/i,
+        /^((?:rua|av\.?|avenida|alameda|estrada|rodovia|travessa)\s+.+)$/im,
+    ]);
+    if (addrLine) {
+        const numMatch = addrLine.match(/^(.*?),\s*(\d+\w*)\s*(?:[-–,].*)?$/);
+        if (numMatch) {
+            d.endereco = numMatch[1].trim();
+            d.numero   = numMatch[2].trim();
+        } else {
+            d.endereco = addrLine;
+        }
+    }
+
+    if (!d.numero) {
+        d.numero = first([/(?:n[uú]mero|n[oº]\.?)\s*[:\-]\s*(\w+)/i]);
+    }
+
+    d.complemento = first([
+        /(?:complemento|comp\.?)\s*[:\-]\s*(.+)/i,
+    ]);
+
+    d.bairro = first([
+        /(?:bairro|district)\s*[:\-]\s*(.+)/i,
+    ]);
+
+    // City + state — handle "São Paulo - SP", "São Paulo/SP", "São Paulo, SP"
+    const cityLine = first([
+        /(?:cidade|munic[ií]pio|city)\s*[:\-]\s*(.+)/i,
+        /^(.+)\s*[-\/,]\s*([A-Z]{2})\s*$/m,
+    ]);
+    if (cityLine) {
+        const cityState = cityLine.match(/^(.+?)\s*[-\/,]\s*([A-Z]{2})\s*$/);
+        if (cityState) {
+            d.cidade = cityState[1].trim();
+            d.estado = cityState[2];
+        } else {
+            d.cidade = cityLine.trim();
+        }
+    }
+
+    // State fallback
+    if (!d.estado) {
+        d.estado = first([
+            /(?:estado|uf)\s*[:\-]\s*([A-Z]{2})/i,
+            /\b(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/,
+        ]);
+    }
+
+    // Observações — grab everything after the keyword, up to ~200 chars
+    const obsMatch = text.match(/(?:observa[cç][oõ]es?|obs\.?|notas?)\s*[:\-]\s*(.{10,200})/i);
+    if (obsMatch) d.observacoes = obsMatch[1].trim().replace(/\n.*/s, '');
+
+    // Clean up nulls and tidy values
+    Object.keys(d).forEach(k => {
+        if (!d[k]) { delete d[k]; return; }
+        d[k] = d[k].replace(/\s+/g, ' ').trim();
+        if (d[k].length > 150) d[k] = d[k].slice(0, 150);
+    });
+
+    return d;
+}
+
+// ─────────────────────────────────────────
+// Form
+// ─────────────────────────────────────────
+function fillForm(data) {
+    FIELDS.forEach(f => {
+        const el = document.getElementById(`f-${f}`);
+        if (!el) return;
+        if (data[f]) { el.value = data[f]; el.classList.add('auto-filled'); }
+    });
+}
+
+function clearForm(hideCard = false) {
+    FIELDS.forEach(f => {
+        const el = document.getElementById(`f-${f}`);
+        if (el) { el.value = ''; el.classList.remove('auto-filled'); }
+    });
+    document.getElementById('extract-summary').classList.add('hidden');
+    if (hideCard) document.getElementById('form-card').classList.add('hidden');
+}
+
+function getFormData() {
+    const d = {};
+    FIELDS.forEach(f => {
+        const el = document.getElementById(`f-${f}`);
+        d[f] = el ? el.value.trim() : '';
+    });
+    return d;
+}
+
+function addToList() {
+    const data = getFormData();
+    if (!data.razao_social && !data.cnpj) {
+        alert('Preencha ao menos a Razão Social ou o CNPJ antes de adicionar.');
+        return;
+    }
+    data.id     = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    data.status = 'Pendente';
+    clients.push(data);
+    persist();
+    renderTable();
+    clearForm(true);
+    switchTab('table');
+}
+
+// ─────────────────────────────────────────
+// Table
+// ─────────────────────────────────────────
+function renderTable() {
+    const tbody = document.getElementById('clients-tbody');
+    const empty = document.getElementById('empty-state');
+    const wrap  = document.getElementById('table-wrap');
+
+    updateCountBadges();
+
+    if (clients.length === 0) {
+        empty.classList.remove('hidden');
+        wrap.classList.add('hidden');
+        return;
+    }
+    empty.classList.add('hidden');
+    wrap.classList.remove('hidden');
+
+    tbody.innerHTML = clients.map((c, i) => `
+        <tr>
+            <td style="color:#a0aec0;font-weight:600">${i + 1}</td>
+            <td><input value="${esc(c.razao_social)}" onchange="upd('${c.id}','razao_social',this.value)" /></td>
+            <td><input value="${esc(c.cnpj)}" onchange="upd('${c.id}','cnpj',this.value)" style="min-width:140px" /></td>
+            <td><input value="${esc(c.email)}" onchange="upd('${c.id}','email',this.value)" style="min-width:160px" /></td>
+            <td><input value="${esc(c.telefone)}" onchange="upd('${c.id}','telefone',this.value)" /></td>
+            <td style="color:#718096;white-space:nowrap">${esc(c.cidade)}${c.estado ? ' / ' + esc(c.estado) : ''}</td>
+            <td><input value="${esc(c.contato_responsavel)}" onchange="upd('${c.id}','contato_responsavel',this.value)" /></td>
+            <td>
+                <span class="badge ${c.status === 'Validado' ? 'badge-ok' : 'badge-pending'}">${c.status}</span>
+            </td>
+            <td style="white-space:nowrap">
+                <button class="btn btn-success btn-sm" onclick="markOk('${c.id}')">✔ OK</button>
+                <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="removeClient('${c.id}')">✕</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function upd(id, field, value) {
+    const c = clients.find(x => x.id === id);
+    if (c) { c[field] = value; persist(); }
+}
+
+function markOk(id) {
+    const c = clients.find(x => x.id === id);
+    if (c) { c.status = 'Validado'; persist(); renderTable(); }
+}
+
+function removeClient(id) {
+    if (!confirm('Remover este cliente da lista?')) return;
+    clients = clients.filter(x => x.id !== id);
+    persist(); renderTable();
+}
+
+function clearAll() {
+    if (clients.length === 0) return;
+    if (!confirm(`Remover todos os ${clients.length} clientes da lista?`)) return;
+    clients = [];
+    persist(); renderTable();
+}
+
+// ─────────────────────────────────────────
+// Excel export
+// ─────────────────────────────────────────
+function exportExcel() {
+    if (clients.length === 0) { alert('Nenhum cliente para exportar.'); return; }
+
+    const COLS = [
+        ['razao_social',       'Razão Social'],
+        ['nome_fantasia',      'Nome Fantasia'],
+        ['cnpj',               'CNPJ'],
+        ['inscricao_estadual', 'Inscrição Estadual'],
+        ['email',              'E-mail'],
+        ['telefone',           'Telefone'],
+        ['contato_responsavel','Contato Responsável'],
+        ['cargo',              'Cargo'],
+        ['cep',                'CEP'],
+        ['endereco',           'Endereço'],
+        ['numero',             'Número'],
+        ['complemento',        'Complemento'],
+        ['bairro',             'Bairro'],
+        ['cidade',             'Cidade'],
+        ['estado',             'Estado'],
+        ['segmento',           'Segmento'],
+        ['observacoes',        'Observações'],
+        ['status',             'Status'],
+    ];
+
+    const rows = [
+        COLS.map(([, label]) => label),
+        ...clients.map(c => COLS.map(([key]) => c[key] || ''))
+    ];
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [
+        {wch:35},{wch:25},{wch:20},{wch:20},
+        {wch:30},{wch:18},{wch:25},{wch:15},
+        {wch:12},{wch:35},{wch:8},{wch:15},
+        {wch:18},{wch:20},{wch:6},{wch:20},
+        {wch:30},{wch:12}
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Clientes');
+    XLSX.writeFile(wb, `cadastro_clientes_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+// ─────────────────────────────────────────
+// Tabs & helpers
+// ─────────────────────────────────────────
+function switchTab(tab) {
+    document.getElementById('pane-upload').classList.toggle('hidden', tab !== 'upload');
+    document.getElementById('pane-table').classList.toggle('hidden',  tab !== 'table');
+    document.getElementById('tab-btn-upload').classList.toggle('active', tab === 'upload');
+    document.getElementById('tab-btn-table').classList.toggle('active',  tab === 'table');
+}
+
+function persist() { localStorage.setItem('cad_clients', JSON.stringify(clients)); }
+
+function updateCountBadges() {
+    document.getElementById('count-badge').textContent   = clients.length;
+    document.getElementById('count-badge-2').textContent = clients.length;
+}
+
+function showStatus(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = `status-msg show status-${type}`;
+}
+
+function esc(s) {
+    if (!s) return '';
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
